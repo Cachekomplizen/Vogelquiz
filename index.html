@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geocache Quiz</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-green-50">
+<div id="root"></div>
+
+<script type="text/babel">
+const correctAnswers = {
+  A: 1,
+  B: 8,
+  C: 3,
+  D: 4,
+  E: 7,
+  F: 8
+};
+
+const questions = [
+  { id: "A", q: "Warum half der Hoatzin Juliane Koepcke dabei, Wasser zu finden?", options: ["weil er besonders hoch fliegt", "weil er Wasserstellen markiert", "weil er nur in der Nähe von Gewässern lebt", "weil er sehr leise singt"], digits: [7,4,1,6] },
+  { id: "B", q: "Wie werden Hoatzine wegen ihres Geruchs manchmal genannt?", options: ["Stinkvögel","Regenwaldpapageien","Baumkletterer","Sumpfläufer"], digits: [8,7,3,5] },
+  { id: "C", q: "Welches ungewöhnliche Merkmal besitzen Hoatzin-Küken?", options: ["Schwimmhäute","Leuchten im Dunkeln","Tauchen","Flügelkrallen"], digits: [2,6,9,3] },
+  { id: "D", q: "Welches Geräusch beschreibt den Ruf des Hoatzins am besten?", options: ["melodisch und flötend","heiser, knarrend und keckernd","pfeifend","leise summend"], digits: [8,4,7,1] },
+  { id: "E", q: "Warum wusste Juliane Koepcke sofort, was der Hoatzin bedeutet?", options: ["sie hatte es in der Schule gelernt","sie war Vogelforscherin","sie kannte die Arten aus ihrer Kindheit","sie hatte einen Reiseführer dabei"], digits: [4,9,7,1] },
+  { id: "F", q: "Welche Rolle spielt Wasser für den Hoatzin?", options: ["er lebt und brütet fast ausschließlich an Gewässern","er jagt darin","er meidet Wasser","er nutzt Wasser zur Verständigung"], digits: [8,3,4,7] },
+];
+
+function App() {
+  const [answers, setAnswers] = React.useState({});
+  const [showModal, setShowModal] = React.useState(false);
+  const [modalContent, setModalContent] = React.useState({text: '', coords: '', correct: false});
+
+  const handlePick = (qid, digit) => {
+    setAnswers(prev => ({ ...prev, [qid]: digit }));
+  }
+
+  const handleShowCoordinates = () => {
+    const coords = `N52° 31.${answers.A??'_'}${answers.B??'_'}${answers.C??'_'} E13° 30.${answers.D??'_'}${answers.E??'_'}${answers.F??'_'}`;
+    const coordsCorrect = answers.A === correctAnswers.A &&
+                          answers.B === correctAnswers.B &&
+                          answers.C === correctAnswers.C &&
+                          answers.D === correctAnswers.D &&
+                          answers.E === correctAnswers.E &&
+                          answers.F === correctAnswers.F;
+    if(coordsCorrect){
+      setModalContent({ 
+        text: "Glückwunsch, alle Antworten sind korrekt!\nWeiter geht es hier:", 
+        coords: coords, 
+        correct: true 
+      });
+    } else {
+      setModalContent({ 
+        text: "Leider sind nicht alle Antworten korrekt. Überleg nochmal.", 
+        coords: '', 
+        correct: false 
+      });
+    }
+    setShowModal(true);
+  }
+
+  return (
+    <div className="min-h-screen p-6">
+      <div className="max-w-3xl mx-auto bg-white p-6 rounded-2xl shadow-lg">
+        <h1 className="text-2xl font-bold mb-4">Geocache-Quiz</h1>
+        {questions.map(q => (
+          <div key={q.id} className="p-4 border rounded-lg mb-4">
+            <div className="mb-2 font-medium">{q.id}: {q.q}</div>
+            <div className="flex flex-col gap-2">
+              {q.options.map((opt, idx) => {
+                const digit = q.digits[idx];
+                const selected = answers[q.id] === digit;
+                return (
+                  <button key={idx} onClick={() => handlePick(q.id,digit)}
+                    className={`text-left p-2 border rounded ${selected ? 'bg-green-200 border-green-600' : 'bg-white border-gray-300'}`}>
+                    {digit} - {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <button onClick={handleShowCoordinates} className="px-4 py-2 bg-blue-600 text-white rounded-lg">Koordinaten anzeigen</button>
+      </div>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-2xl shadow-lg text-center relative max-w-lg">
+            <div style={{
+              fontSize: '24px', 
+              color: modalContent.correct ? 'green' : 'red', 
+              fontWeight: 'bold',
+              whiteSpace: 'pre-line'
+            }}>
+              {modalContent.text}
+            </div>
+            {modalContent.correct && (
+              <div style={{fontSize: '32px', color: 'green', fontWeight: 'bold', marginTop: '12px'}}>
+                {modalContent.coords}
+              </div>
+            )}
+            <button onClick={() => setShowModal(false)} className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg">Schließen</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
